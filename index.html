@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Droppey · Digital shadow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an operations console for a real warehouse; calm, exact, no hype.
+   IDEA: the warehouse as Droppey Mind sees it: every Droplet, person and carton, live, with the evidence beside it.
+   COLOUR: Droppey black and graphite with signal red; status colours only where they mean something. */
+:root{color-scheme:dark;--bg:#0B090A;--glass:rgba(14,13,14,.78);--line:rgba(255,255,255,.12);--ink:#F3EDE1;--mute:#9A938B;--red:#E31B12;--ok:#46c28a;--warn:#f2b552;--bad:#ff5a52;--blue:#6fa8ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 "DM Sans",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none}
+.mono{font-family:"DM Mono",monospace;font-variant-numeric:tabular-nums}.mute{color:var(--mute)}.small{font-size:12.5px}
+button{font:500 13.5px "DM Sans",system-ui;color:var(--ink);min-height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;white-space:nowrap}
+button:hover{border-color:#ffffff40}button.on{background:var(--ink);color:#0b0b0c;border-color:var(--ink)}button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* loading */
+#loading{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 40%,#1b0c0c,#0B090A 70%);display:grid;place-content:center;justify-items:center;gap:16px;transition:opacity .7s}
+#loading.done{opacity:0;pointer-events:none}
+.logo{width:56px;height:56px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:800 24px Syne;color:#fff;box-shadow:0 0 60px #e31b1255}
+#ldText{color:var(--mute);margin:0;font-size:14px}.bar{width:220px;height:3px;background:#ffffff14;border-radius:3px;overflow:hidden}#ldBar{height:100%;width:0;background:var(--red);transition:width .3s}
+/* top */
+.top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left));background:linear-gradient(#0b090af2,#0b090a00);pointer-events:none;z-index:5}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px}.brand .logo{width:30px;height:30px;font-size:14px;box-shadow:none}
+.brand b{font:800 16px Syne;letter-spacing:.04em}.brand small{display:block;color:var(--mute);font:500 12px "DM Mono";letter-spacing:.02em}
+.chip{font:500 11.5px "DM Mono";color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}.chip b{color:var(--red);font-weight:500}
+.sp{flex:1}.clock{font:500 18px "DM Mono";font-variant-numeric:tabular-nums}
+#kpis{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 400px);z-index:4}
+.kpi{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:5px 10px;display:flex;flex-direction:column;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);min-width:72px}
+.kpi b{font:500 16px "DM Mono";font-variant-numeric:tabular-nums}.kpi span{font-size:11px;color:var(--mute);white-space:nowrap}
+/* inspector */
+.panel{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));width:350px;max-height:calc(100% - 160px);overflow:auto;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 16px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:6;transition:opacity .3s,transform .3s}
+.panel.hide{opacity:0;transform:translateX(24px);pointer-events:none}
+#inspClose{position:absolute;right:8px;top:8px;min-height:32px;width:32px;padding:0;border-radius:8px}
+.ih{display:flex;align-items:center;gap:9px;margin-bottom:10px}.ih b{font:800 20px Syne}
+.dot2{width:10px;height:10px;border-radius:50%;background:#f5f7ff;box-shadow:0 0 10px currentColor}
+.dot2[data-st=move],.dot2[data-st=idle]{background:#f5f7ff}.dot2[data-st=wait],.dot2[data-st=yield]{background:var(--warn)}.dot2[data-st=stop]{background:var(--bad)}.dot2[data-st=charge]{background:var(--ok)}.dot2[data-st=unknown]{background:#7d828a}.dot2[data-st=load]{background:var(--blue)}.dot2[data-st=p]{background:#d8f01c}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}.kv>span:nth-child(odd){color:var(--mute)}.kv>span:nth-child(even){text-align:right}
+.f-warn,.f-slow{color:var(--warn)}.f-stop,.f-estop{color:var(--bad)}.f-clear{color:var(--ok)}.warn{color:var(--warn);font-style:normal}.bad{color:var(--bad)}
+.job{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.jh{display:flex;gap:8px;align-items:baseline}.res{margin-left:auto;font:500 12px "DM Mono";padding:2px 7px;border-radius:6px;border:1px solid var(--line)}
+.res.ALLOWED{color:var(--ok);border-color:#46c28a55}.res.DENIED{color:var(--bad);border-color:#ff5a5255}.res.INDETERMINATE{color:var(--warn);border-color:#f2b55255}
+.why{margin:6px 0 4px;color:#cfc8bd;font-size:12.5px}.proof{margin:6px 0 0;color:var(--ok);font-size:12.5px}
+.steps{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px}.steps li{display:flex;gap:8px;align-items:center;color:var(--mute);padding:1px 0}.steps li i{width:7px;height:7px;border-radius:50%;border:1px solid #ffffff44;flex:none}.steps li.done{color:var(--ink)}.steps li.done i{background:var(--red);border-color:var(--red)}.steps li span{flex:1}.steps time{font:12px "DM Mono";color:var(--mute)}
+/* feed */
+#feedWrap{opacity:.82;position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));width:430px;max-height:30vh;overflow:hidden;z-index:4;mask-image:linear-gradient(#000 70%,transparent);-webkit-mask-image:linear-gradient(#000 70%,transparent);pointer-events:none}
+#feedWrap h3{margin:0 0 6px;font:500 11px "DM Mono";color:var(--mute);letter-spacing:.06em}
+.ev{display:grid;grid-template-columns:64px 1fr;gap:8px;font-size:12.5px;padding:2px 0;color:#d8d2c8;animation:in .4s}.ev time{font:12px "DM Mono";color:var(--mute)}
+.ev.ok span{color:#bfead4}.ev.bad span{color:#ffb3ae}.ev.warn span{color:#ffe0a8}.ev.proof span{color:var(--ok)}.ev.muted span{color:#a9a39b}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(#0b090a00,#0b090af0);overflow-x:auto;scrollbar-width:none;z-index:5}
+.dock .g{display:flex;gap:5px;flex:none}.dock .sep{width:1px;background:var(--line);margin:4px 4px;flex:none}
+#tests{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));width:320px;background:#121011f2;border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px;z-index:7}
+#tests.hide{display:none}#tests button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;height:auto;padding:9px 12px;white-space:normal}#tests button small{color:var(--mute);font-weight:400}#tests button.on small{color:#333}
+#tests h4{margin:4px 6px 2px;font:500 11px "DM Mono";color:var(--mute);letter-spacing:.06em}
+#fps{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));font:11px "DM Mono";color:#ffffff40;z-index:3}
+#estopBanner{position:fixed;left:50%;top:calc(120px + env(safe-area-inset-top));transform:translateX(-50%);background:#c0110bdd;color:#fff;font:700 14px "DM Sans";padding:8px 16px;border-radius:10px;z-index:8;letter-spacing:.02em}#estopBanner.hide{display:none}
+/* labels */
+#simBadge{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;font:600 11.5px "DM Mono";letter-spacing:.04em;color:#fff;background:#8a1410d9;border:1px solid #ffffff33;border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap}
+#scn{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(120px + env(safe-area-inset-top));z-index:5;max-width:340px;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:500 12px "DM Mono";backdrop-filter:blur(12px)}
+#scn b{display:block;color:var(--red);font-weight:600;margin-bottom:4px}#scn.hide{display:none}
+.steps li.pend{opacity:.55}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;font:500 11px "DM Mono";padding:3px 7px;border-radius:7px;background:#0b0a0bd0;border:1px solid #ffffff22;color:var(--ink);white-space:nowrap;will-change:transform}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:#f5f7ff;vertical-align:1px}
+.tag[data-st=wait]::before,.tag[data-st=yield]::before{background:var(--warn)}.tag[data-st=stop]::before{background:var(--bad)}.tag[data-st=charge]::before{background:var(--ok)}.tag[data-st=unknown]::before{background:#7d828a}.tag[data-st=load]::before{background:var(--blue)}.tag[data-st=p]::before{background:#d8f01c}
+.tag[data-st=unknown]{color:#b9bdc3;border-style:dashed}.tag.sel{border-color:var(--red);background:#2a0907e0}
+.tag.person{opacity:.85}
+body[data-mode=cinematic] #kpis,body[data-mode=cinematic] #feedWrap,body[data-mode=cinematic] .panel{opacity:0;pointer-events:none}
+@media (max-width:820px){
+  #kpis{top:calc(62px + env(safe-area-inset-top));max-width:none;right:max(16px,env(safe-area-inset-right));flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kpi{min-width:auto;flex:none}
+  .chip{display:none}
+  .panel{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));width:auto;top:auto;bottom:calc(66px + env(safe-area-inset-bottom));max-height:46vh}
+  #feedWrap{display:none;width:auto;right:16px}body.showlog #feedWrap{display:block;background:#0b0a0bee;border-radius:12px;padding:10px;mask-image:none;-webkit-mask-image:none;max-height:40vh;bottom:calc(66px + env(safe-area-inset-bottom))}
+  .dock{justify-content:flex-start}#tests{left:12px;right:12px;width:auto}
+}
+@media (min-width:821px){#bLog{display:none}}
+@media (prefers-reduced-motion:reduce){.ev{animation:none}}
+</style>
+</head>
+<body data-mode="overview">
+<div id="stage"></div>
+<div id="tags"></div>
+<div id="loading"><div class="logo">D.</div><p id="ldText">Loading…</p><div class="bar"><div id="ldBar"></div></div></div>
+<div class="top">
+  <div class="brand"><div class="logo">D.</div><div><b>DROPPEY</b><small>Digital shadow · Droppey Mind · v2</small></div></div>
+  <span class="chip"><b>Simulated data – digital shadow</b> · simulated workers and motions · not connected to real robots</span>
+  <span class="sp"></span>
+  <span class="clock" id="clock">08:02</span>
+</div>
+<div id="simBadge" role="status">Simulated data – digital shadow · simulated workers and motions</div>
+<div id="scn" class="hide"></div>
+<div id="kpis"></div>
+<div class="panel hide"><button id="inspClose" aria-label="Close">✕</button><div id="insp"></div></div>
+<div id="feedWrap"><h3>EVENT LOG · ONE-WAY FEED FROM THE FLOOR</h3><div id="feed"></div></div>
+<div id="estopBanner" class="hide">EMERGENCY STOP · robots stopped by their own safety system</div>
+<div id="tests" class="hide">
+  <h4>TEST THE SYSTEM</h4>
+  <button id="tBox"><b>Drop a carton in a Droplet's path</b><small>Its LiDAR safety field stops it; Droppey Mind replans if the carton stays.</small></button>
+  <button id="tEstop"><b>Press emergency stop</b><small>Robot safety stops everything. Droppey pauses and never overrides it.</small></button>
+  <button id="tLink"><b>Cut D-02 link</b><small>State becomes UNKNOWN. Nothing it does counts until it reconnects.</small></button>
+  <button id="tBlock"><b>Block aisle A3</b><small>A pallet at the aisle mouth. Moves into A3 are DENIED.</small></button>
+  <button id="tScn"><b>Exception totes (Simulated data)</b><small>Two totes reach the wrong pack station. One Droplet Cargo takes both, one drop at the exception desk, one at the correct station.</small></button>
+  <button id="tOvf"><b>Peak overflow (Simulated data)</b><small>A full pack station: one tote to a floor overflow buffer, one back to the induction point, in one trip.</small></button>
+  <button id="tEmp"><b>Off-loop empties (Simulated data)</b><small>Empties on the floor at two pack stations: trays to the empty-tray induction, flat cartons to the carton cage, one trip.</small></button>
+  <button id="tStale"><b>Delay WMS events by 45 s</b><small>New work is held as INDETERMINATE until fresh state arrives.</small></button>
+</div>
+<div id="fps"></div>
+<div class="dock">
+  <div class="g"><button data-mode="overview" class="on">Overview</button><button data-mode="follow">Follow</button><button data-mode="eye">Eye level</button><button data-mode="cinematic">Cinematic</button><button id="bSensor">Sensors</button></div>
+  <div class="sep"></div>
+  <div class="g"><button id="bPause">Pause</button><button data-speed="1" class="on">1×</button><button data-speed="4">4×</button></div>
+  <div class="sep"></div>
+  <div class="g"><button id="bTests">Tests</button><button id="bLog">Log</button></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
