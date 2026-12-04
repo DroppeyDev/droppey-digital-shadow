@@ -118,5 +118,25 @@ body[data-mode=cinematic] #kpis,body[data-mode=cinematic] #feedWrap,body[data-mo
   <div class="g"><button id="bTests">Tests</button><button id="bLog">Log</button></div>
 </div>
 <script type="module" src="app.js"></script>
+<script>
+/* Touch/drag takes manual control: one finger orbits, two fingers pinch-zoom and pan. */
+(function(){
+  function takeControl(){
+    var f=document.getElementById('oFree');
+    if(f && !f.classList.contains('on')){ f.click(); }
+    var c=document.querySelector('[data-mode="cinematic"].on');
+    if(c){ var o=document.querySelector('button[data-mode="overview"]'); if(o) o.click(); }
+    if(window.__E && window.__E.controls){ window.__E.controls.enabled=true; }
+  }
+  window.addEventListener('pointerdown',function(e){
+    var st=document.getElementById('stage');
+    if(st && st.contains(e.target)) takeControl();
+  },true);
+  window.addEventListener('touchstart',function(e){
+    var st=document.getElementById('stage');
+    if(st && st.contains(e.target)) takeControl();
+  },{capture:true,passive:true});
+})();
+</script>
 </body>
 </html>
