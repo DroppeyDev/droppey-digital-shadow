@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="description" content="Droppey digital shadow: Droplets, people and Droppey Mind on a simulated warehouse floor.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Droppey · Digital shadow</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: an operations console for a real warehouse; calm, exact, no hype.
    IDEA: the warehouse as Droppey Mind sees it: every Droplet, person and carton, live, with the evidence beside it.
@@ -46,7 +45,7 @@ button:hover{border-color:#ffffff40}button.on{background:var(--ink);color:#0b0b0
 .why{margin:6px 0 4px;color:#cfc8bd;font-size:12.5px}.proof{margin:6px 0 0;color:var(--ok);font-size:12.5px}
 .steps{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px}.steps li{display:flex;gap:8px;align-items:center;color:var(--mute);padding:1px 0}.steps li i{width:7px;height:7px;border-radius:50%;border:1px solid #ffffff44;flex:none}.steps li.done{color:var(--ink)}.steps li.done i{background:var(--red);border-color:var(--red)}.steps li span{flex:1}.steps time{font:12px "DM Mono";color:var(--mute)}
 /* feed */
-#feedWrap{opacity:.82;position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));width:430px;max-height:30vh;overflow:hidden;z-index:4;mask-image:linear-gradient(#000 70%,transparent);-webkit-mask-image:linear-gradient(#000 70%,transparent);pointer-events:none}
+#feedWrap{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));width:430px;max-height:30vh;overflow:hidden;z-index:4;mask-image:linear-gradient(#000 70%,transparent);-webkit-mask-image:linear-gradient(#000 70%,transparent);pointer-events:none}
 #feedWrap h3{margin:0 0 6px;font:500 11px "DM Mono";color:var(--mute);letter-spacing:.06em}
 .ev{display:grid;grid-template-columns:64px 1fr;gap:8px;font-size:12.5px;padding:2px 0;color:#d8d2c8;animation:in .4s}.ev time{font:12px "DM Mono";color:var(--mute)}
 .ev.ok span{color:#bfead4}.ev.bad span{color:#ffb3ae}.ev.warn span{color:#ffe0a8}.ev.proof span{color:var(--ok)}.ev.muted span{color:#a9a39b}
@@ -60,10 +59,6 @@ button:hover{border-color:#ffffff40}button.on{background:var(--ink);color:#0b0b0
 #fps{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));font:11px "DM Mono";color:#ffffff40;z-index:3}
 #estopBanner{position:fixed;left:50%;top:calc(120px + env(safe-area-inset-top));transform:translateX(-50%);background:#c0110bdd;color:#fff;font:700 14px "DM Sans";padding:8px 16px;border-radius:10px;z-index:8;letter-spacing:.02em}#estopBanner.hide{display:none}
 /* labels */
-#simBadge{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;font:600 11.5px "DM Mono";letter-spacing:.04em;color:#fff;background:#8a1410d9;border:1px solid #ffffff33;border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap}
-#scn{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(120px + env(safe-area-inset-top));z-index:5;max-width:340px;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:500 12px "DM Mono";backdrop-filter:blur(12px)}
-#scn b{display:block;color:var(--red);font-weight:600;margin-bottom:4px}#scn.hide{display:none}
-.steps li.pend{opacity:.55}
 #tags{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;font:500 11px "DM Mono";padding:3px 7px;border-radius:7px;background:#0b0a0bd0;border:1px solid #ffffff22;color:var(--ink);white-space:nowrap;will-change:transform}
 .tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:#f5f7ff;vertical-align:1px}
@@ -80,6 +75,46 @@ body[data-mode=cinematic] #kpis,body[data-mode=cinematic] #feedWrap,body[data-mo
 }
 @media (min-width:821px){#bLog{display:none}}
 @media (prefers-reduced-motion:reduce){.ev{animation:none}}
+@font-face{font-family:"Syne";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/syne-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Syne";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/syne-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2")}
+/* film overlay */
+#filmFrame{display:none;position:fixed;inset:0;z-index:21;pointer-events:none;transition:opacity .4s}body.filming #filmFrame{display:block}#filmFrame.hideb .fbrand{opacity:0}
+#film{position:fixed;inset:0;z-index:20;pointer-events:none;display:none;--a:0}
+body.filming #film{display:block}
+body.filming .top,body.filming #kpis,body.filming #feedWrap,body.filming .panel,body.filming #fps,body.filming #tags,body.filming #tests,body.filming #estopBanner{display:none!important}
+body.filming .dock{opacity:0;pointer-events:none}
+#film::before{content:"";position:absolute;inset:0;background:linear-gradient(#0b090a00 52%,#0b090acc 100%),linear-gradient(#0b090a99,#0b090a00 18%)}
+#film.dim::after{content:"";position:absolute;inset:0;background:#0b090a;opacity:calc(var(--a)*.72)}
+.fbrand{position:absolute;left:5.5vw;top:4.2vh;display:flex;align-items:center;gap:1.2vw;z-index:2}
+.fbrand .logo{width:clamp(30px,4.6vw,56px);height:clamp(30px,4.6vw,56px);font-size:clamp(14px,2.1vw,26px);box-shadow:none}
+.fbrand b{font:800 clamp(16px,2.6vw,32px) Syne;letter-spacing:.05em;color:#fff}
+.fsim{position:absolute;right:5.5vw;top:4.6vh;font:500 clamp(10px,1.45vw,17px) "DM Mono";color:#fff;background:#0b090a99;border:1px solid #ffffff30;border-radius:999px;padding:.5em 1em;z-index:2}
+.fsim::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--red);margin-right:.55em;vertical-align:.05em}
+.fcap{position:absolute;left:5.5vw;right:5.5vw;bottom:7vh;opacity:var(--a);transform:translateY(calc((1 - var(--a))*14px));z-index:2}
+.fcap b{display:block;font:800 clamp(26px,5.6vw,70px)/1.04 Syne;color:#fff;letter-spacing:-.01em;text-wrap:balance}
+.fcap span{display:block;margin-top:.7em;font:500 clamp(14px,2.5vw,30px)/1.3 "DM Sans";color:#e9e2d6}
+.fcap b::before{content:"";display:block;width:2.2em;height:.12em;background:var(--red);margin-bottom:.45em;border-radius:2px}
+.fcard{position:absolute;left:5.5vw;right:5.5vw;top:13vh;background:#0e0d0ee6;border:1px solid #ffffff26;border-left:4px solid var(--ok);border-radius:14px;padding:1em 1.2em;font:500 clamp(13px,2.1vw,26px)/1.35 "DM Mono";color:#dff5ea;opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .5s;z-index:2}
+.fcard.on{opacity:var(--a);transform:none}.fcard small{display:block;color:var(--mute);font-size:.7em;letter-spacing:.08em;margin-bottom:.4em}
+.fres,.fend{position:absolute;left:6vw;right:6vw;top:50%;transform:translateY(-50%);opacity:var(--a);text-align:center;z-index:3}
+.fres h2{font:800 clamp(24px,5vw,60px)/1.1 Syne;color:#fff;margin:0 0 1.2em}
+.fres .row{display:flex;align-items:center;justify-content:center;gap:4vw}
+.fres .row div{display:flex;flex-direction:column;align-items:center;background:#ffffff10;border:1px solid #ffffff22;border-radius:22px;padding:3.2vw 4vw;min-width:30vw}
+.fres .row .hi{background:#e31b1222;border-color:var(--red)}
+.fres .row small{font:500 clamp(13px,2.2vw,26px) "DM Sans";color:#e9e2d6}.fres .row b{font:800 clamp(48px,13vw,160px)/1 Syne;color:#fff;margin:.12em 0}.fres .row .hi b{color:#ff4a3f}
+.fres .row span{font:500 clamp(12px,1.9vw,22px) "DM Mono";color:var(--mute)}.fres i{font:800 clamp(24px,5vw,60px) Syne;color:var(--red);font-style:normal}
+.fres p{font:500 clamp(16px,3.2vw,38px) "DM Sans";color:#fff;margin:1.1em 0 .6em}.fres p em{font-style:normal;color:#ff4a3f;font-weight:700}
+.fres .note{font:500 clamp(11px,1.6vw,19px) "DM Mono";color:var(--mute)}
+.fend .logo{width:clamp(60px,12vw,140px);height:clamp(60px,12vw,140px);font-size:clamp(28px,5.4vw,64px);margin:0 auto .4em}
+.fend b{display:block;font:800 clamp(34px,8vw,96px) Syne;color:#fff;letter-spacing:.02em}
+.fend p{font:500 clamp(16px,3.2vw,38px)/1.3 "DM Sans";color:#e9e2d6;margin:.5em 0 1em}.fend span{font:500 clamp(14px,2.6vw,30px) "DM Mono";color:#ff4a3f}
+body.filming .fbrand,body.filming .fsim{opacity:1}
+#bWatch{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 </style>
 </head>
 <body data-mode="overview">
@@ -87,13 +122,11 @@ body[data-mode=cinematic] #kpis,body[data-mode=cinematic] #feedWrap,body[data-mo
 <div id="tags"></div>
 <div id="loading"><div class="logo">D.</div><p id="ldText">Loading…</p><div class="bar"><div id="ldBar"></div></div></div>
 <div class="top">
-  <div class="brand"><div class="logo">D.</div><div><b>DROPPEY</b><small>Digital shadow · Droppey Mind · v2</small></div></div>
-  <span class="chip"><b>Simulated data – digital shadow</b> · simulated workers and motions · not connected to real robots</span>
+  <div class="brand"><div class="logo">D.</div><div><b>DROPPEY</b><small>Digital shadow · Droppey Mind</small></div></div>
+  <span class="chip"><b>SIMULATED FEED</b> · not connected to real robots</span>
   <span class="sp"></span>
   <span class="clock" id="clock">08:02</span>
 </div>
-<div id="simBadge" role="status">Simulated data – digital shadow · simulated workers and motions</div>
-<div id="scn" class="hide"></div>
 <div id="kpis"></div>
 <div class="panel hide"><button id="inspClose" aria-label="Close">✕</button><div id="insp"></div></div>
 <div id="feedWrap"><h3>EVENT LOG · ONE-WAY FEED FROM THE FLOOR</h3><div id="feed"></div></div>
@@ -104,13 +137,14 @@ body[data-mode=cinematic] #kpis,body[data-mode=cinematic] #feedWrap,body[data-mo
   <button id="tEstop"><b>Press emergency stop</b><small>Robot safety stops everything. Droppey pauses and never overrides it.</small></button>
   <button id="tLink"><b>Cut D-02 link</b><small>State becomes UNKNOWN. Nothing it does counts until it reconnects.</small></button>
   <button id="tBlock"><b>Block aisle A3</b><small>A pallet at the aisle mouth. Moves into A3 are DENIED.</small></button>
-  <button id="tScn"><b>Exception totes (Simulated data)</b><small>Two totes reach the wrong pack station. One Droplet Cargo takes both, one drop at the exception desk, one at the correct station.</small></button>
-  <button id="tOvf"><b>Peak overflow (Simulated data)</b><small>A full pack station: one tote to a floor overflow buffer, one back to the induction point, in one trip.</small></button>
-  <button id="tEmp"><b>Off-loop empties (Simulated data)</b><small>Empties on the floor at two pack stations: trays to the empty-tray induction, flat cartons to the carton cage, one trip.</small></button>
   <button id="tStale"><b>Delay WMS events by 45 s</b><small>New work is held as INDETERMINATE until fresh state arrives.</small></button>
 </div>
 <div id="fps"></div>
+<div id="film"></div>
+<div id="filmFrame"><div class="fbrand"><div class="logo">D.</div><b>DROPPEY</b></div><div class="fsim">Simulation · not a physical result</div></div>
 <div class="dock">
+  <div class="g"><button id="bWatch">▶ Watch</button></div>
+  <div class="sep"></div>
   <div class="g"><button data-mode="overview" class="on">Overview</button><button data-mode="follow">Follow</button><button data-mode="eye">Eye level</button><button data-mode="cinematic">Cinematic</button><button id="bSensor">Sensors</button></div>
   <div class="sep"></div>
   <div class="g"><button id="bPause">Pause</button><button data-speed="1" class="on">1×</button><button data-speed="4">4×</button></div>
@@ -118,25 +152,5 @@ body[data-mode=cinematic] #kpis,body[data-mode=cinematic] #feedWrap,body[data-mo
   <div class="g"><button id="bTests">Tests</button><button id="bLog">Log</button></div>
 </div>
 <script type="module" src="app.js"></script>
-<script>
-/* Touch/drag takes manual control: one finger orbits, two fingers pinch-zoom and pan. */
-(function(){
-  function takeControl(){
-    var f=document.getElementById('oFree');
-    if(f && !f.classList.contains('on')){ f.click(); }
-    var c=document.querySelector('[data-mode="cinematic"].on');
-    if(c){ var o=document.querySelector('button[data-mode="overview"]'); if(o) o.click(); }
-    if(window.__E && window.__E.controls){ window.__E.controls.enabled=true; }
-  }
-  window.addEventListener('pointerdown',function(e){
-    var st=document.getElementById('stage');
-    if(st && st.contains(e.target)) takeControl();
-  },true);
-  window.addEventListener('touchstart',function(e){
-    var st=document.getElementById('stage');
-    if(st && st.contains(e.target)) takeControl();
-  },{capture:true,passive:true});
-})();
-</script>
 </body>
 </html>
