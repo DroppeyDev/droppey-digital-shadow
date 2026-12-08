@@ -37298,34 +37298,106 @@ function hK(B, A, I, g) {
    monitor: JI
   })
  }
+ // outbound takeaway line: packers push sealed cartons onto it, it carries them south to a roller table,
+ // where they queue and are stacked onto the outbound pallet. It starts at an end-stop and ends at the pallet.
  let x = FB.x + 2.2,
   gA = new yI,
+  cZ0 = FB.z[0] - 1.9,
+  cZ1 = FB.z[FB.z.length - 1] + 5.6,
+  cL = cZ1 - cZ0,
+  cC = (cZ0 + cZ1) / 2,
+  nLeg = Math.max(2, Math.round(cL / 2.6)),
   MA = Yg([
-   [.06, .12, 30, -.36, .72, 0],
-   [.06, .12, 30, .36, .72, 0], ...Array.from({
-    length: 11
-   }, (Z, BA) => [.05, .7, .05, .36 * (BA % 2 ? 1 : -1), .35, -14 + BA * 2.8])
+   [.06, .12, cL, -.36, .72, cC],
+   [.06, .12, cL, .36, .72, cC],
+   [.78, .2, .05, 0, .82, cZ0 - .03], ...Array.from({
+    length: nLeg + 1
+   }, (Z, BA) => [.05, .7, .05, .36 * (BA % 2 ? 1 : -1), .35, cZ0 + .2 + BA * (cL - .4) / nLeg]), ...Array.from({
+    length: nLeg + 1
+   }, (Z, BA) => [.05, .7, .05, -.36 * (BA % 2 ? 1 : -1), .35, cZ0 + .2 + BA * (cL - .4) / nLeg]),
+   // gravity roller table after the belt, slightly lower, with a stop bar
+   [.05, .1, 1.9, -.36, .62, cZ1 + .95],
+   [.05, .1, 1.9, .36, .62, cZ1 + .95],
+   [.05, .62, .05, -.36, .31, cZ1 + 1.8],
+   [.05, .62, .05, .36, .31, cZ1 + 1.8],
+   [.78, .14, .05, 0, .72, cZ1 + 1.93]
   ]);
  gA.add(new lA(MA, s.galv));
- let OA = new vg(new OI(.03, .03, .66, 12).rotateZ(Math.PI / 2), s.steel, 200);
- for (let Z = 0; Z < 200; Z++) SA.position.set(0, .76, -14.9 + Z * .15), SA.rotation.set(0, 0, 0), SA.scale.set(1, 1, 1), SA.updateMatrix(), OA.setMatrixAt(Z, SA.matrix);
+ let nR = Math.floor(cL / .15),
+  nT = 12,
+  OA = new vg(new OI(.03, .03, .66, 12).rotateZ(Math.PI / 2), s.steel, nR + nT);
+ for (let Z = 0; Z < nR; Z++) SA.position.set(0, .76, cZ0 + .08 + Z * .15), SA.rotation.set(0, 0, 0), SA.scale.set(1, 1, 1), SA.updateMatrix(), OA.setMatrixAt(Z, SA.matrix);
+ for (let Z = 0; Z < nT; Z++) SA.position.set(0, .66, cZ1 + .1 + Z * .15), SA.rotation.set(0, 0, 0), SA.scale.set(1, 1, 1), SA.updateMatrix(), OA.setMatrixAt(nR + Z, SA.matrix);
  gA.add(OA);
- let kA = new vg(new II(1, 1, 1), s.carton, 26);
- gA.add(kA), gA.position.set(x, 0, 2), D(gA);
- let jA = Array.from({
-  length: 26
- }, (Z, BA) => ({
-  z: -15 + BA * 1.16 + Math.random() * .3,
-  s: [.3 + Math.random() * .2, .18 + Math.random() * .14, .3 + Math.random() * .2],
-  r: (Math.random() - .5) * .3
- }));
+ // outbound pallet at the end of the roller table
+ let pZ = cZ1 + 2.75,
+  pal = new lA(Yg([
+   [1.2, .03, 1, 0, .13, pZ],
+   [1.2, .03, 1, 0, .015, pZ], ...[-.5, 0, .5].map(o2 => [1.2, .1, .1, 0, .08, pZ + o2 * .9])
+  ]), s.wood || s.carton);
+ pal.castShadow = !0, pal.receiveShadow = !0, gA.add(pal);
+ let PAL = 36,
+  kA = new vg(new II(1, 1, 1), s.carton, 40 + PAL);
+ kA.castShadow = !0, kA.receiveShadow = !0, gA.add(kA), gA.position.set(x, 0, 0), D(gA);
+ let rnd = BY(7),
+  jA = [],
+  st = FB.z.map((Z, BA) => ({
+   z: Z,
+   next: 2 + BA * 3.1 + rnd() * 3
+  })),
+  stack = 9,
+  tStack = 0,
+  bT = 0,
+  hide = () => (SA.position.set(0, -50, 0), SA.scale.set(.001, .001, .001), SA.updateMatrix(), SA.matrix);
  B.updateConveyor = Z => {
-  for (let BA = 0; BA < jA.length; BA++) {
+  bT += Z;
+  // packers release sealed cartons onto the belt at their own station
+  for (let BA of st)
+   if (bT >= BA.next && jA.length < 40) {
+    let ok = jA.every(YA => Math.abs(YA.z - BA.z) > .7);
+    ok ? (jA.push({
+     z: BA.z,
+     y: 0,
+     s: [.3 + rnd() * .16, .18 + rnd() * .12, .3 + rnd() * .16],
+     r: (rnd() - .5) * .12,
+     seg: 0
+    }), BA.next = bT + 16 + rnd() * 12) : BA.next = bT + 1
+   }
+  jA.sort((BA, YA) => YA.z - BA.z);
+  let lead = 1e9;
+  for (let BA of jA) {
+   let end = BA.seg === 0 ? cZ1 + .05 : cZ1 + 1.8 - BA.s[2] / 2,
+    lim = Math.min(end, lead - .05) - (BA.seg === 0 ? 0 : 0),
+    v = BA.seg === 0 ? .45 : .6;
+   BA.z = Math.min(BA.z + Z * v, lim), BA.seg === 0 && BA.z >= cZ1 + .04 && lead > cZ1 + .5 && (BA.seg = 1), lead = BA.z - BA.s[2] / 2 - BA.s[2] / 2
+  }
+  // the first carton on the roller table is stacked onto the pallet every few seconds
+  tStack += Z;
+  let head = jA.find(BA => BA.seg === 1 && BA.z >= cZ1 + 1.75 - BA.s[2] / 2);
+  head && tStack > 3.5 && (jA.splice(jA.indexOf(head), 1), tStack = 0, stack = stack >= PAL ? 1 : stack + 1);
+  for (let BA = 0; BA < 40; BA++) {
    let YA = jA[BA];
-   YA.z += Z * .45, YA.z > 15 && (YA.z -= 30), SA.position.set(0, .79 + YA.s[1] / 2, YA.z), SA.rotation.set(0, YA.r, 0), SA.scale.set(YA.s[0], YA.s[1], YA.s[2]), SA.updateMatrix(), kA.setMatrixAt(BA, SA.matrix)
+   if (!YA) {
+    kA.setMatrixAt(BA, hide());
+    continue
+   }
+   let yb = YA.seg === 0 ? .79 : .69;
+   SA.position.set(0, yb + YA.s[1] / 2, YA.z), SA.rotation.set(0, YA.r, 0), SA.scale.set(YA.s[0], YA.s[1], YA.s[2]), SA.updateMatrix(), kA.setMatrixAt(BA, SA.matrix)
+  }
+  for (let BA = 0; BA < PAL; BA++) {
+   if (BA >= stack) {
+    kA.setMatrixAt(40 + BA, hide());
+    continue
+   }
+   let L = Math.floor(BA / 6),
+    c = BA % 6,
+    cx = (c % 3 - 1) * .38,
+    cz = (Math.floor(c / 3) - .5) * .46;
+   SA.position.set(cx, .145 + .14 + L * .28, pZ + cz), SA.rotation.set(0, 0, 0), SA.scale.set(.36, .27, .44), SA.updateMatrix(), kA.setMatrixAt(40 + BA, SA.matrix)
   }
   kA.instanceMatrix.needsUpdate = !0
  };
+ B.updateConveyor(0);
  let XA = [],
   ZA = new qA({
    color: zI(14278113),
@@ -45895,10 +45967,10 @@ body.f45 #oHud{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:
 #oTop{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;white-space:nowrap}#oTop .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}#oTop>*{flex:none}#oTop>.ttl{flex:0 1 auto}
 #oTop b{font:800 15px Syne,system-ui;letter-spacing:.03em}.oSim{font:500 11px "DM Mono",monospace;color:#0b090a;background:#f2b552;border-radius:999px;padding:3px 9px}
 #oClock{margin-left:auto;font:500 16px "DM Mono",monospace;font-variant-numeric:tabular-nums}
-#oFrame{position:absolute;left:12px;right:12px;top:40px;font-size:11.5px;color:#cfc8bd;max-width:560px}
+#oFrame{position:absolute;left:12px;right:12px;top:40px;font-size:11.5px;color:#e6dfd3;max-width:560px;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.7)}
 #oLegend{position:absolute;left:12px;top:78px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 24px)}
 .lg{font:500 10.5px "DM Mono",monospace;border-radius:6px;padding:2px 6px;background:rgba(14,13,14,.72);border:1px solid rgba(255,255,255,.12)}.lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
-#oLog{position:absolute;left:12px;right:12px;bottom:54px;max-height:26%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;mask-image:linear-gradient(rgba(0,0,0,.6),#000 20%);-webkit-mask-image:linear-gradient(rgba(0,0,0,.6),#000 20%)}
+#oLog{position:absolute;left:12px;bottom:54px;width:min(640px,calc(100% - 24px));max-height:24%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(11,9,10,.8);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);mask-image:linear-gradient(rgba(0,0,0,.35),#000 30%);-webkit-mask-image:linear-gradient(rgba(0,0,0,.35),#000 30%)}
 .oe{display:grid;grid-template-columns:58px 44px 1fr;gap:6px;font-size:11.5px;padding:1px 0;color:#d8d2c8}.oe time{font:11px "DM Mono",monospace;color:#9A938B}.oe em{font:500 10px "DM Mono",monospace;font-style:normal;text-align:center;border-radius:4px;padding:1px 0;color:#0b090a;align-self:start}
 .f45 .oe{grid-template-columns:76px 52px 1fr;font-size:15px;line-height:1.28;gap:7px;padding:2px 0}.f45 .oe time{font-size:13.5px}.f45 .oe em{font-size:12px}.f45 #oLog{max-height:34%}.oe.bad span{color:#ffb3ae}.oe.warn span{color:#ffe0a8}.oe.proof span{color:#9fe3bd}
 #oBadges{position:absolute;inset:0}#oPerf{position:absolute;right:12px;top:62px;font:500 10px "DM Mono",monospace;color:#cfc8bd;background:rgba(14,13,14,.6);padding:2px 6px;border-radius:5px}
@@ -46551,7 +46623,15 @@ ${g.get("perf")==="1"?'<div id="oPerf"></div>':""}<div id="oBadges"></div><div i
    if (b.position.set(d.x, 0, d.z), b.rotation.y = d.yaw, b.userData.av) {
     let x = d.anim,
      gA = x ? x.mode : d.v > .05 ? d.holding ? "carry" : "walk" : d.holding ? "carry" : "idle";
-    $I.animate(b, gA, p, x ? x.k : 1, d.v, x ? {
+    if (!x && gA === "idle" && d.role === "packer" && !d.tasks.length) {
+     // between jobs a packer is never frozen: folding, taping and filling at the bench
+     let ph = o.t * 1.9 + (d.id.charCodeAt(2) || 0);
+     x = {
+      mode: "work",
+      k: .55 + .3 * Math.sin(ph) * Math.sin(ph * .37 + 1)
+     }, gA = "work"
+    }
+    $I.animate(b, gA, p, x ? x.k : 1, d.v, x && x.mode !== "work" ? {
      target: x.target ? $.set(x.target.x, x.target.y, x.target.z).clone() : null,
      action: x.action
     } : {})
