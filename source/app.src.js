@@ -36531,9 +36531,9 @@ function sK(B, A, {
    M ? Q.render(o, D) : e.render(N)
   },
   l = Math.min(devicePixelRatio, C.dpr),
-  r = N => (l = Math.max(.5, Math.min(Math.min(devicePixelRatio, C.dpr), N)), Q.setPixelRatio(l), k(), l);
+  r = N => (l = Math.max(.7, Math.min(Math.min(devicePixelRatio, C.dpr), N)), Q.setPixelRatio(l), k(), l);
  C.lite && (D.far = 160);
- let K = C.lite ? [.75, .5] : ["direct", 1, .75, .5];
+ let K = C.lite ? [.75] : [1, .85, .75];
  return {
   THREE: cQ,
   renderer: Q,
@@ -46070,7 +46070,14 @@ async function G0({
    let [x, gA] = p[b - 1], [MA, OA] = p[b], kA = Math.hypot(MA - x, OA - gA);
    if (kA < .001) continue;
    let jA = -Math.atan2(OA - gA, MA - x);
-   s(kA + .02, .06, xI.half * 2, t.belt, (x + MA) / 2, d - .03, (gA + OA) / 2, D, jA), b % 3 === 0 && s(.08, d - .06, .08, t.frame, (x + MA) / 2, (d - .06) / 2, (gA + OA) / 2)
+   s(kA + .02, .06, xI.half * 2, t.belt, (x + MA) / 2, d - .03, (gA + OA) / 2, D, jA);
+   // side guards along the belt and paired legs, like a real belt conveyor frame
+   let nx = -(OA - gA) / kA, nz = (MA - x) / kA;
+   for (let sg of [-1, 1]) {
+    let ox = nx * (xI.half + .03) * sg, oz = nz * (xI.half + .03) * sg;
+    s(kA + .03, .09, .025, t.steel, (x + MA) / 2 + ox, d + .02, (gA + OA) / 2 + oz, D, jA), s(kA + .03, .1, .02, t.frame, (x + MA) / 2 + ox, d - .09, (gA + OA) / 2 + oz, D, jA);
+    b % 3 === 0 && s(.05, d - .12, .05, t.frame, (x + MA) / 2 + ox, (d - .12) / 2, (gA + OA) / 2 + oz)
+   }
   }
   for (let b of xI.inductions) {
    let x = b.end,
@@ -46081,12 +46088,14 @@ async function G0({
    let x = xI.z1 + xI.half,
     gA = b.end;
    s(.7, .06, gA - x, t.belt, b.x, d - .03, (x + gA) / 2), s(.08, d, .08, t.frame, b.x, d / 2, gA - .1);
-   let MA = s(.5, .18, .12, new qA({
-    color: TC.ret.hex,
+   // pop-up wheel divert unit: steel housing under the belt edge with a small status light, photo-eye post on the spur
+   s(.62, .14, .16, t.steel, b.x, d - .1, xI.z1 - xI.half - .02), s(.08, .03, .03, new qA({
+    color: 2236962,
     emissive: TC.ret.hex,
-    emissiveIntensity: .6
-   }), b.x, d + .09, xI.z1 - xI.half - .05);
-   MA.castShadow = !1, s(.05, 1, .05, t.steel, b.x - .42, .5, gA - .15), s(.05, 1, .05, t.steel, b.x + .42, .5, gA - .15)
+    emissiveIntensity: 1
+   }), b.x + .22, d - .02, xI.z1 - xI.half - .11);
+   s(.04, .5, .04, t.steel, b.x - .4, d + .25 - .25, gA - .4), s(.05, .06, .06, t.graphite, b.x - .4, d + .08, gA - .4);
+   s(.05, 1, .05, t.steel, b.x - .42, .5, gA - .15), s(.05, 1, .05, t.steel, b.x + .42, .5, gA - .15)
   }
  }
  for (let p of ["ret", "lead"]) {
@@ -46173,7 +46182,17 @@ async function G0({
   metalness: .05
  })]));
 
+ // shared detail materials for the vendor machines
+ let rub = new qA({ color: 1315860, roughness: .9, metalness: 0 }),
+  lens = new qA({ color: 526344, roughness: .08, metalness: .2 }),
+  red = new qA({ color: 13706013, roughness: .35 }),
+  ylw = new qA({ color: 15975936, roughness: .45 }),
+  wht = new qA({ color: 15462630, roughness: .38, metalness: .05 }),
+  cap = new qA({ color: 3093051, roughness: .45, metalness: .1 }),
+  amb = new qA({ color: 2236962, emissive: 16750848, emissiveIntensity: 1.6 });
+
  function c() {
+  // autonomous pallet stacker (Vendor B): drive unit at the back, lifting mast, fork carriage, load wheels at the fork tips
   let p = new yI,
    d = new yI;
   p.add(d);
@@ -46181,53 +46200,100 @@ async function G0({
    let RA = new lA(MA, OA);
    return RA.position.set(kA, jA, XA), RA.castShadow = RA.receiveShadow = !0, ZA.add(RA), RA
   };
-  b(new Fg(1.15, .42, .95, 3, .06), t.graphite, -.45, .25, 0), b(new Fg(.42, 1.25, .8, 3, .05), t.graphite, -.82, .85, 0), b(new OI(.07, .07, .07, 18), t.steel, -.82, 1.52, 0);
+  // drive unit: vendor colour lower shell, graphite upper cover, rubber bumper
+  b(new Fg(.74, .62, .84, 4, .07), n.B, -.66, .37, 0), b(new Fg(.7, .5, .8, 4, .06), t.graphite, -.68, .93, 0), b(new Fg(.08, .22, .86, 3, .035), rub, -1.05, .2, 0);
+  // drive wheel and caster under the unit
+  for (let MA of [-.32, .32]) {
+   let OA = b(new OI(.11, .11, .08, 20), rub, -.66, .11, MA);
+   OA.rotation.x = Math.PI / 2
+  }
+  // mast: two steel channels with a top tie, 2 m tall
+  for (let MA of [-.33, .33]) b(new II(.07, 2.05, .09), t.steel, -.24, 1.04, MA);
+  b(new II(.09, .08, .76), t.steel, -.24, 2.06, 0), b(new II(.04, 1.8, .04), t.graphite, -.2, .95, 0);
+  // safety: front 2D lidar, 3D camera on the mast, e-stop, amber beacon, warning stripe
+  b(new OI(.065, .065, .07, 20), lens, -1.0, .52, 0), b(new II(.06, .07, .16), lens, -.21, 1.86, 0);
+  b(new OI(.035, .035, .03, 16), red, -.9, 1.2, .3), b(new OI(.045, .05, .09, 16), amb, -.68, 1.23, -.25);
+  b(new II(.012, .06, .78), ylw, -1.035, .52, 0);
+  // fork carriage and forks (move together when lifting)
   let x = new yI;
-  d.add(x);
-  for (let MA of [-.3, .3]) b(new II(1.15, .06, .16), t.steel, .55, .06, MA, x);
-  b(new II(.24, .42, .92), n.B, -1.12, .32, 0), b(new II(.95, .05, .9), n.B, -.5, 1.64, 0);
-  for (let MA of [-.42, .42]) b(new II(.05, .45, .05), n.B, -.12, 1.4, MA);
-  b(new II(.46, .06, .84), n.B, -.82, 1.5, 0);
+  d.add(x), b(new II(.05, .6, .78), t.graphite, -.18, .42, 0, x), b(new II(.05, .07, .78), t.steel, -.16, .7, 0, x);
+  for (let MA of [-.3, .3]) {
+   b(new II(1.15, .055, .17), t.steel, .4, .07, MA, x), b(new II(.06, .45, .17), t.steel, -.13, .28, MA, x);
+   // fork-tip safety scanner and load wheels
+   b(new II(.05, .04, .08), lens, .96, .1, MA, x);
+   let OA = b(new OI(.04, .04, .14, 14), rub, .85, .04, MA);
+   OA.rotation.x = Math.PI / 2
+  }
   let gA = y(16777215);
-  return b(new II(.02, .05, .7), gA, -1.04, .36, 0), p.userData = {
+  return b(new II(.02, .045, .72), gA, -1.04, .78, 0), b(new II(.6, .045, .02), gA, -.68, .78, .43), b(new II(.6, .045, .02), gA, -.68, .78, -.43), p.userData = {
    forks: x,
    strip: gA
-  }, w(p, 2.3, [.5, .7, -.82, 1.5]), p
+  }, w(p, 2.3, [.12, .02, -.68, 1.19]), p
  }
 
  function k() {
+  // low-profile tote AMR (Vendor A) with a powered roller top module
   let p = new yI,
    d = (x, gA, MA, OA, kA) => {
     let jA = new lA(x, gA);
     return jA.position.set(MA, OA, kA), jA.castShadow = jA.receiveShadow = !0, p.add(jA), jA
    };
-  d(new Fg(.86, .38, .64, 3, .06), t.graphite, 0, .22, 0);
-  for (let x = 0; x < 6; x++) {
-   let gA = d(new OI(.03, .03, .56, 10), t.light, -.33 + x * .13, .46, 0);
+  d(new Fg(.88, .26, .64, 4, .06), n.A, 0, .17, 0), d(new Fg(.86, .1, .62, 3, .03), t.graphite, 0, .34, 0);
+  // bumpers front and back, lidar window, wheels
+  for (let x of [-.46, .46]) d(new Fg(.05, .14, .6, 3, .02), rub, x, .13, 0);
+  d(new II(.02, .045, .36), lens, .475, .24, 0);
+  for (let x of [-.24, .24]) {
+   let gA = d(new OI(.07, .07, .05, 18), rub, 0, .07, x);
    gA.rotation.x = Math.PI / 2
   }
-  d(new OI(.05, .05, .05, 16), t.steel, .36, .45, 0), d(new Fg(.9, .08, .68, 3, .03), n.A, 0, .08, 0), d(new OI(.025, .025, .55, 10), t.steel, -.34, .78, .2), d(new vC(.07, 14, 10), n.A, -.34, 1.08, .2);
+  // roller top: frame, rollers across, side guides
+  d(new II(.84, .05, .04), t.steel, 0, .42, .3), d(new II(.84, .05, .04), t.steel, 0, .42, -.3);
+  for (let x = 0; x < 9; x++) {
+   let gA = d(new OI(.022, .022, .56, 10), t.light, -.37 + x * .0925, .43, 0);
+   gA.rotation.x = Math.PI / 2
+  }
+  d(new II(.84, .08, .015), t.steel, 0, .5, .32), d(new II(.84, .08, .015), t.steel, 0, .5, -.32);
+  // e-stop and a small stack light
+  d(new OI(.028, .028, .025, 14), red, .36, .36, .26), d(new OI(.012, .012, .16, 8), t.steel, -.38, .5, .24);
+  d(new OI(.022, .022, .04, 12), new qA({ color: 2236962, emissive: 4637754, emissiveIntensity: 1.2 }), -.38, .6, .24), d(new OI(.022, .022, .04, 12), new qA({ color: 2236962, emissive: 16761856, emissiveIntensity: .25 }), -.38, .64, .24);
   let b = y(16777215);
-  return d(new II(.6, .04, .02), b, 0, .3, .325), d(new II(.6, .04, .02), b, 0, .3, -.325), p.userData = {
+  return d(new II(.62, .025, .012), b, 0, .25, .325), d(new II(.62, .025, .012), b, 0, .25, -.325), p.userData = {
    strip: b
-  }, w(p, 1.15, [.8, .58, 0, .5]), p
+  }, w(p, 1.15, [.16, .012, .2, .345]), p
  }
 
  function M() {
+  // collaborative arm (Vendor C) on a steel pedestal at bench height: rounded joints, white links, two-finger gripper
   let p = new yI,
    d = (jA, XA, ZA, RA, UI, ng = p) => {
     let MC = new lA(jA, XA);
     return MC.position.set(ZA, RA, UI), MC.castShadow = MC.receiveShadow = !0, ng.add(MC), MC
    };
-  d(new OI(.26, .3, .5, 20), t.graphite, 0, .25, 0), d(new OI(.22, .22, .08, 20), n.C, 0, .54, 0);
+  d(new II(.42, .02, .42), t.steel, 0, .01, 0), d(new II(.16, .74, .16), t.graphite, 0, .39, 0), d(new II(.3, .03, .3), t.steel, 0, .775, 0);
+  d(new OI(.085, .095, .14, 28), wht, 0, .86, 0), d(new OI(.087, .087, .02, 28), n.C, 0, .93, 0);
   let b = new yI;
-  b.position.set(0, .62, 0), p.add(b), d(new II(.13, .13, .13), n.C, 0, 0, 0, b), d(new II(.58, .1, .1), t.steel, .29, 0, 0, b);
+  b.position.set(0, 1.02, 0), p.add(b);
+  let jt = (g2, r2) => {
+   let q = d(new OI(r2, r2, .16, 28), wht, 0, 0, 0, g2);
+   q.rotation.x = Math.PI / 2;
+   for (let z2 of [-.082, .082]) {
+    let c2 = d(new OI(r2 * .9, r2 * .9, .012, 28), cap, 0, 0, z2, g2);
+    c2.rotation.x = Math.PI / 2
+   }
+  };
+  jt(b, .075);
+  let lk = d(new OI(.05, .055, .44, 20), wht, .23, 0, 0, b);
+  lk.rotation.z = Math.PI / 2;
   let x = new yI;
-  x.position.set(.58, 0, 0), b.add(x), d(new vC(.075, 14, 10), n.C, 0, 0, 0, x), d(new II(.5, .08, .08), t.steel, .25, 0, 0, x);
+  x.position.set(.46, 0, 0), b.add(x), jt(x, .062);
+  let l2 = d(new OI(.042, .046, .4, 20), wht, .21, 0, 0, x);
+  l2.rotation.z = Math.PI / 2;
   let gA = new yI;
-  gA.position.set(.5, 0, 0), x.add(gA), d(new II(.1, .16, .12), n.C, .05, -.06, 0, gA), d(new II(.05, .05, .18), t.graphite, .1, -.16, 0, gA);
+  gA.position.set(.42, 0, 0), x.add(gA), jt(gA, .05);
+  d(new OI(.045, .045, .08, 20), wht, .06, -.03, 0, gA).rotation.z = Math.PI / 2, d(new OI(.04, .04, .04, 20), cap, .11, -.05, 0, gA);
+  d(new II(.035, .08, .02), t.steel, .13, -.11, .03, gA), d(new II(.035, .08, .02), t.steel, .13, -.11, -.03, gA);
   let MA = y(LE.C.hex);
-  d(new II(.3, .03, .02), MA, 0, .4, .29);
+  d(new OI(.088, .088, .012, 28), MA, 0, .945, 0);
   let OA = new Eg({
     color: LE.C.hex,
     transparent: !0,
@@ -46248,11 +46314,13 @@ async function G0({
   let d = new yI;
   d.position.set(p.x, 0, xI.z1);
   for (let gA of [-.42, .42]) {
-   let MA = new lA(new II(.08, .95, .08), n.D);
-   MA.position.set(gA, .48, .55), d.add(MA)
+   let MA = new lA(new II(.06, .95, .06), t.steel);
+   MA.position.set(gA, .48, .55), MA.castShadow = !0, d.add(MA)
   }
-  let b = new lA(new II(.96, .14, .3), n.D);
-  b.position.set(0, .98, .55), d.add(b);
+  let b = new lA(new II(.96, .1, .2), t.graphite);
+  b.position.set(0, .98, .55), b.castShadow = !0, d.add(b);
+  let lb = new lA(new II(.3, .06, .01), n.D);
+  lb.position.set(0, .98, .66), d.add(lb);
   let x = new lA(new II(.5, .14, .06), t.steel);
   x.position.set(0, .84, .42), d.add(x), D.add(d)
  }
@@ -46612,7 +46680,7 @@ ${g.get("perf")==="1"?'<div id="oPerf"></div>':""}<div id="oBadges"></div><div i
    let x = b.userData,
     gA = d.working,
     MA = o.t * 2.4,
-    OA = gA ? [-.35 + Math.sin(MA) * .35, .9 + Math.sin(MA * .7) * .4, -.5 + Math.sin(MA) * .3] : [.35, -1.1, 0],
+    OA = gA ? [.12 + Math.sin(MA) * .2, -.95 + Math.sin(MA * .7) * .25, -.75 + Math.sin(MA) * .2] : [1.25, -2.25, .95],
     kA = Math.min(1, p * 4);
    x.shoulder.rotation.z += (OA[0] - x.shoulder.rotation.z) * kA, x.elbow.rotation.z += (OA[1] - x.elbow.rotation.z) * kA, x.wrist.rotation.z += (OA[2] - x.wrist.rotation.z) * kA;
    let jA = d.job && d.job.result !== "ALLOWED";
