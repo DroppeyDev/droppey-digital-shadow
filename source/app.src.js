@@ -46220,8 +46220,12 @@ async function G0({
   for (let MA of [-.3, .3]) {
    b(new II(1.15, .055, .17), t.steel, .4, .07, MA, x), b(new II(.06, .45, .17), t.steel, -.13, .28, MA, x);
    // fork-tip safety scanner and load wheels
-   b(new II(.05, .04, .08), lens, .96, .1, MA, x);
-   let OA = b(new OI(.04, .04, .14, 14), rub, .85, .04, MA);
+   b(new II(.05, .04, .08), lens, .96, .1, MA, x)
+  }
+  // straddle legs outside the pallet, load wheels at their tips (they stay on the floor; only the forks lift)
+  for (let MA of [-.49, .49]) {
+   b(new Fg(1.28, .1, .1, 2, .02), t.graphite, .3, .07, MA);
+   let OA = b(new OI(.045, .045, .08, 14), rub, .86, .045, MA);
    OA.rotation.x = Math.PI / 2
   }
   let gA = y(16777215);
@@ -46894,7 +46898,15 @@ ${g.get("perf")==="1"?'<div id="oPerf"></div>':""}<div id="oBadges"></div><div i
   document.hidden || (H = J = performance.now())
  });
 
+ // frame-exact recorder: the caller steps the sim, this draws one frame with the given camera
+ window.__orchFrame = (dt, cam) => {
+  window.__film = !0, pA(dt), B.updateConveyor && B.updateConveyor(dt), B.grade && (B.grade.uniforms.uTime.value += dt);
+  cam && (cam.fov && B.camera.fov !== cam.fov && (B.camera.fov = cam.fov, B.camera.updateProjectionMatrix()), B.camera.position.set(cam.pos[0], cam.pos[1], cam.pos[2]), B.controls.target.set(cam.look[0], cam.look[1], cam.look[2]), B.camera.lookAt(B.controls.target), B.bokeh && cam.focus && (B.bokeh.enabled = cam.focus < 14, B.bokeh.uniforms.focus.value = cam.focus, B.bokeh.uniforms.aperture.value = .0012));
+  let x = B.camera.position;
+  B.lite || x.y > WA.h - 1.2 ? B.camera.layers.disable(sQ) : B.camera.layers.enable(sQ), B.walls && (B.walls[0].visible = x.x > WA.x0, B.walls[1].visible = x.z > WA.z0, B.walls[2].visible = x.z < WA.z1, B.walls[3].visible = x.x < WA.x1), B.refl && B.refl.uniforms.uReflOn.value && B.refl.render(B.scene, B.camera, [B.floor]), iI(dt), R(), v()
+ };
  function P() {
+  if (window.__film) return;
   let p = performance.now(),
    d = Math.max(0, (p - H) / 1e3),
    b = Math.min(d, .1);
