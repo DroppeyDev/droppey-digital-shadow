@@ -153,7 +153,7 @@ async function start() {
     E.walls[0].visible = cp.x > HALL.x0; E.walls[1].visible = cp.z > HALL.z0; E.walls[2].visible = cp.z < HALL.z1; E.walls[3].visible = cp.x < HALL.x1;
     // render: planar reflection first, then the post-processed frame
     if (E.refl.uniforms.uReflOn.value) E.refl.render(E.scene, E.camera, [E.floor]);
-    E.composer.render(dt);
+    if (!window.__noRender) E.composer.render(dt);
     // labels and UI at 10 Hz
     uiT += dt; frames++; fpsT += dt; if (fpsT > 1) { fps = frames / fpsT; frames = 0; fpsT = 0; }
     positionTags();

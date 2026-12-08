@@ -34,9 +34,9 @@ export function makeDirector(sim, W) {
     { // 2 Droplet rolls out of the charging row
       dur: 5.0, fov: 36, subject: 'D-01',
       cap: { big: 'Meet the Droplet.', small: 'Our cargo robot, simulated down to the wheel.' },
-      cam: (u) => { const r = R('D-01'); const f = fwd(r), rt = rightOf(r); const c = V(r.x, 0, r.z);
-        const pos = c.clone().addScaledVector(f, lerp(2.2, 0.6, sm(u))).addScaledVector(rt, -3.0); pos.y = lerp(1.35, 1.1, u);
-        const look = c.clone().addScaledVector(f, 0.2); look.y = 0.45; const o = track(pos, look, 0.1); o.focus = o.pos.distanceTo(o.look); return o; }
+      cam: (u) => { const r = R('D-01'); if (!S.anchor) { const f = fwd(r), rt = rightOf(r); S.anchor = V(r.x, 0, r.z).addScaledVector(f, 1.8).addScaledVector(rt, -4.3); }
+        const pos = S.anchor.clone(); pos.y = lerp(1.45, 1.2, u);
+        const look = V(r.x, 0.45, r.z); const o = track(pos, look, 0.15); o.focus = o.pos.distanceTo(o.look); return o; }
     },
     { // 3 follow in aisle A1, behind the Droplet looking at the picker
       jump: 15.5, dur: 6.5, fov: 36, subject: 'D-01',
@@ -91,7 +91,7 @@ export function makeDirector(sim, W) {
     advance(dt, stepSim) {
       let newShot = false;
       if (idx < 0 || tIn >= shots[idx].dur) {
-        idx++; tIn = 0; newShot = true; S.init = false;
+        idx++; tIn = 0; newShot = true; S.init = false; S.anchor = null;
         if (idx >= shots.length) return null;
         const sh = shots[idx];
         if (sh.jump != null) while (sim.t < sh.jump) stepSim();
